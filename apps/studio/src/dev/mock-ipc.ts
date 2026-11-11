@@ -52,6 +52,9 @@ const OFFICIAL_URLS: Partial<Record<keyof typeof KIND_LABELS, string>> = {
 const TEXT_MODELS = ['gpt-6-luna', 'gpt-6-sol', 'gpt-5.6', 'claude-sonnet-5-5', 'claude-opus-5-5', 'gemini-3.5-flash-lite', 'grok-4.7', 'kimi-k3'];
 
 const MODELS: ModelView[] = [
+  { id: 'gpt-image-2.6', provider: 'OpenAI', references: true, maxReferences: 4, transparency: true },
+  { id: 'gpt-image-2.6-flare', provider: 'OpenAI', references: true, maxReferences: 4, transparency: true },
+  { id: 'gpt-image-2.6-sunburst', provider: 'OpenAI', references: true, maxReferences: 4, transparency: true },
   { id: 'gpt-image-2.5', provider: 'OpenAI', references: true, maxReferences: 4, transparency: true },
   { id: 'gpt-image-2.5-flare', provider: 'OpenAI', references: true, maxReferences: 4, transparency: true },
   { id: 'gpt-image-2.5-sunburst', provider: 'OpenAI', references: true, maxReferences: 4, transparency: true },

@@ -31,7 +31,7 @@ fn plan_matches_gen_batch_dry_run() {
         assert_eq!(plan.id, want["id"].as_str().unwrap());
         assert_eq!(plan.prompt, want["prompt"].as_str().unwrap());
         assert_eq!(plan.category, want["category"].as_str().unwrap());
-        assert_eq!(plan.image_model, "gpt-image-2.5");
+        assert_eq!(plan.image_model, "gpt-image-2.6");
         assert!(plan.output.ends_with(&format!("{}.png", plan.id)));
     }
     let overridden =

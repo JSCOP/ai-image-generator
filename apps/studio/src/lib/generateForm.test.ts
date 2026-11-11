@@ -252,9 +252,12 @@ describe('connection state', () => {
     expect(connectionChoices(two).map((c) => c.value)).toEqual(['local', '회사']);
   });
 
-  it('defaultModel keeps the current or last model when listed, else the first', () => {
+  it('defaultModel keeps the current or last model when listed, else gpt-image-2.6, else the first', () => {
     expect(defaultModel(models, 'gpt-image-2.5-sunburst', null)).toBe('gpt-image-2.5-sunburst');
     expect(defaultModel(models, 'gone', 'grok-imagine-image')).toBe('grok-imagine-image');
+    // The proxy lists gpt-image-2.5 before gpt-image-2.6; the default still wins over list order.
+    const listed = [models[0], { ...models[0], id: 'gpt-image-2.6' }];
+    expect(defaultModel(listed, '', 'gone')).toBe('gpt-image-2.6');
     expect(defaultModel(models, '', 'gone')).toBe('gpt-image-2.5');
     expect(defaultModel([], 'x', 'y')).toBe('');
   });

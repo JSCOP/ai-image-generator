@@ -39,7 +39,7 @@ python scripts/sync_skills.py --check  # 상태만 확인. 어긋나면 exit 1
 
 ## 사용 가능한 이미지 모델
 
-CLIProxyAPI `/v1/models` 기준 이미지 모델은 9개이며, 실제 생성까지 확인된 것은 8개입니다. (검증일 2026-09-30)
+CLIProxyAPI `/v1/models` 기준 이미지 모델은 12개이며, 실제 생성까지 확인된 것은 11개입니다. GPT Image 2.6 계열은 CLIProxyAPI 8.0.56 이상에서 노출됩니다(이 PC는 2026-11-11 기준 8.0.66, 2.6 생성·편집 재검증). 8.0.57~8.0.67의 이미지 관련 수정은 Responses 내장 `image_generation` 경로뿐이라 이 도구의 `/v1/images/*` 호출에는 영향이 없습니다. (검증일 2026-11-11)
 
 | 모델 | 경로 | 참조 이미지 | 상태 |
 |---|---|---|---|
@@ -47,13 +47,16 @@ CLIProxyAPI `/v1/models` 기준 이미지 모델은 9개이며, 실제 생성까
 | `grok-imagine-image-quality` | xAI `/v1/images/generations` | 불가 | 정상 |
 | `grok-imagine-image` | xAI `/v1/images/generations` | 불가 | 정상 |
 | `gemini-3.1-flash-image` | Gemini native `generateContent` | 가능 | 정상. 2026-08-28 검증 |
-| `gpt-image-2.5` | OpenAI `/v1/images/generations`, `/v1/images/edits` | 가능 | 정상 (기본값). 최신 GPT 이미지 모델, generation/edit 2026-09-30 검증 |
+| `gpt-image-2.6` | OpenAI `/v1/images/generations`, `/v1/images/edits` | 가능 | 정상 (기본값). 최신 GPT 이미지 모델(OpenAI 2026-11-04 출시), generation/edit/투명 배경 2026-11-10 검증 |
+| `gpt-image-2.6-flare` | OpenAI `/v1/images/generations`, `/v1/images/edits` | 가능 | 정상. 빠른 변형, generation/투명 배경 2026-11-10 검증 |
+| `gpt-image-2.6-sunburst` | OpenAI `/v1/images/generations`, `/v1/images/edits` | 가능 | 정상. 정밀·편집 일관성 변형, generation/투명 배경 2026-11-10 검증 |
+| `gpt-image-2.5` | OpenAI `/v1/images/generations`, `/v1/images/edits` | 가능 | 정상. 이전 세대, generation/edit 2026-09-30 검증 |
 | `gpt-image-2.5-flare` | OpenAI `/v1/images/generations`, `/v1/images/edits` | 가능 | 정상. generation 2026-09-30 검증 |
 | `gpt-image-2.5-sunburst` | OpenAI `/v1/images/generations`, `/v1/images/edits` | 가능 | 정상. generation 2026-09-30 검증 |
 | `gpt-image-2` | OpenAI `/v1/images/generations`, `/v1/images/edits` | 가능 | 정상. 이전 세대, generation/edit 2026-09-04 검증 (`gpt-image-2-2026-04-21`) |
 | `gpt-image-1.5` | OpenAI `/v1/images/generations`, `/v1/images/edits` | 가능 | 직접 API 경로 지원, 최근 실생성 미검증 |
 
-Grok 모델은 `reference_images`가 있으면 API 호출 전에 거부합니다. `gpt-image-*`(2.5 계열 포함)는 Responses 이미지 도구를 거치지 않고 전용 Image API로 호출하며, 참조 편집에는 `reference_images`와 `action: "edit"`를 사용합니다.
+Grok 모델은 `reference_images`가 있으면 API 호출 전에 거부합니다. `gpt-image-*`(2.5·2.6 계열 포함)는 Responses 이미지 도구를 거치지 않고 전용 Image API로 호출하며, 참조 편집에는 `reference_images`와 `action: "edit"`를 사용합니다. 2.6의 `complexity`, SVG·GIF 출력, `markup` 편집은 아직 이 도구에서 보내지 않습니다.
 
 Gemini native 해상도는 요청 `size`의 긴 변으로 `512`/`1K`/`2K`/`4K` 버킷을 고르고, 최종 파일은 요청한 정확한 픽셀로 저장됩니다.
 
@@ -109,4 +112,4 @@ python scripts/sync_skills.py --check
 
 ## Gallery storage
 
-All entry points use `<destination-project-or-workspace>/ImageGallery/output/<topic>/` for images and `metadata/<topic>/` for minimal request records. Agent requests explicitly set `topic_root` to the requested project (including newly created projects), or the active workspace when no project is requested. Without a model choice the skill queries `tools/ai_image.py --list-models` and uses `gpt-image-2.5` without a selection question. An explicitly requested model takes priority, and an explicitly selected conversation model carries into follow-ups until changed/reset to the default; no preference file is created. Exact variant IDs are passed unchanged. Ordinary generation writes one image and one JSON, optionally including the provider's `response_model`, and MCP state lives under metadata/_mcp. CLI dry-runs write no files.
+All entry points use `<destination-project-or-workspace>/ImageGallery/output/<topic>/` for images and `metadata/<topic>/` for minimal request records. Agent requests explicitly set `topic_root` to the requested project (including newly created projects), or the active workspace when no project is requested. Without a model choice the skill queries `tools/ai_image.py --list-models` and uses `gpt-image-2.6` without a selection question. An explicitly requested model takes priority, and an explicitly selected conversation model carries into follow-ups until changed/reset to the default; no preference file is created. Exact variant IDs are passed unchanged. Ordinary generation writes one image and one JSON, optionally including the provider's `response_model`, and MCP state lives under metadata/_mcp. CLI dry-runs write no files.

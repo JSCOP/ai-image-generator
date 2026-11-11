@@ -203,10 +203,17 @@ export function connectionChoices(view: ConnectionsView | null): ConnectionChoic
   return out;
 }
 
-/** The current model if listed, else the last used one if listed, else the first; "" for an empty list. */
+/** Image model chosen when nothing else was picked (same as the engine default). */
+export const DEFAULT_IMAGE_MODEL = 'gpt-image-2.6';
+
+/**
+ * The current model if listed, else the last used one if listed, else gpt-image-2.6 if listed, else the first
+ * (servers list models in their own order); "" for an empty list.
+ */
 export function defaultModel(models: ModelView[], current: string, last: string | null): string {
   if (models.some((m) => m.id === current)) return current;
   if (last && models.some((m) => m.id === last)) return last;
+  if (models.some((m) => m.id === DEFAULT_IMAGE_MODEL)) return DEFAULT_IMAGE_MODEL;
   return models[0]?.id ?? '';
 }
 

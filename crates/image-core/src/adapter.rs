@@ -52,7 +52,7 @@ pub fn validate_model_id(model: &str) -> Result<(), EngineError> {
     Ok(())
 }
 
-/// Kind–model mismatch (e.g. a Gemini profile asked for `gpt-image-2.5`) is rejected before any paid call.
+/// Kind–model mismatch (e.g. a Gemini profile asked for `gpt-image-2.6`) is rejected before any paid call.
 pub fn model_supported(kind: ProviderKind, model: &str) -> Result<(), EngineError> {
     validate_model_id(model)?;
     let (ok, allowed) = match kind {
@@ -62,12 +62,13 @@ pub fn model_supported(kind: ProviderKind, model: &str) -> Result<(), EngineErro
                 _ => Ok(()),
             }
         }
-        ProviderKind::Openai if lower(model) == "gpt-image-2.5" => {
+        ProviderKind::Openai if matches!(lower(model).as_str(), "gpt-image-2.6" | "gpt-image-2.5") => {
             // Not an official id (only -sunburst/-flare and their snapshots); never swapped silently.
+            let family = lower(model);
             return Err(EngineError::new(
                 Category::Unsupported,
                 format!(
-                    "{model} 모델은 {} 프로필에서 쓸 수 없습니다(OpenAI 공식 API에 없는 ID). gpt-image-2.5-sunburst 또는 gpt-image-2.5-flare를 지정해 주세요.",
+                    "{model} 모델은 {} 프로필에서 쓸 수 없습니다(OpenAI 공식 API에 없는 ID). {family}-sunburst 또는 {family}-flare를 지정해 주세요.",
                     kind.label()
                 ),
             ));
@@ -108,7 +109,9 @@ pub fn supports_native_transparency(kind: ProviderKind, model: &str) -> bool {
         ProviderKind::Cliproxy | ProviderKind::OpenaiCompatible => catalog::supports_native_transparency(model),
         ProviderKind::Openai => {
             let m = lower(model);
-            m.starts_with("gpt-image-2.5-sunburst") || m.starts_with("gpt-image-2.5-flare")
+            ["gpt-image-2.6-sunburst", "gpt-image-2.6-flare", "gpt-image-2.5-sunburst", "gpt-image-2.5-flare"]
+                .iter()
+                .any(|prefix| m.starts_with(prefix))
         }
         ProviderKind::Gemini | ProviderKind::Xai => false,
     }
@@ -143,7 +146,7 @@ pub fn check_request(kind: ProviderKind, req: &ImageRequest) -> Result<(), Engin
         return Err(EngineError::new(
             Category::Unsupported,
             format!(
-                "background \"transparent\" needs a model with native transparency (gpt-image-2.5, gpt-image-2.5-sunburst or gpt-image-2.5-flare); {model} does not support it"
+                "background \"transparent\" needs a model with native transparency (gpt-image-2.6 or gpt-image-2.5, bare on CLIProxyAPI or -sunburst/-flare); {model} does not support it"
             ),
         ));
     }

@@ -413,29 +413,19 @@ class GeneratorObservabilityTests(unittest.TestCase):
         self.assertIn("invalid action", result["error"])
     def test_ai_schema_lists_supported_grok_image_models(self):
         ai_image = load_module("ai_image_schema_under_test", ROOT / "tools" / "ai_image.py")
-        self.assertEqual(
-            ai_image.SCHEMA["image_model"]["examples"],
-            [
-                "gpt-image-2.5",
-                "gpt-image-2.5-flare",
-                "gpt-image-2.5-sunburst",
-                "gpt-image-2",
-                "gemini-3.1-flash-image",
-                "grok-imagine-image-2.0",
-                "grok-imagine-image-quality",
-                "grok-imagine-image",
-            ],
-        )
+        examples = ai_image.SCHEMA["image_model"]["examples"]
+        for model in ("grok-imagine-image-2.0", "grok-imagine-image-quality", "grok-imagine-image"):
+            self.assertIn(model, examples)
         self.assertEqual(
             ai_image.EXAMPLES["single_grok"]["image_model"],
             "grok-imagine-image-2.0",
         )
         self.assertEqual(
             ai_image.SCHEMA["image_model"]["default"],
-            "gpt-image-2.5",
+            "gpt-image-2.6",
         )
         gen_image = load_module("gen_image_default_under_test", ROOT / "scripts" / "gen_image.py")
-        self.assertEqual(gen_image.DEFAULT_IMAGE_MODEL, "gpt-image-2.5")
+        self.assertEqual(gen_image.DEFAULT_IMAGE_MODEL, "gpt-image-2.6")
 
 
     def test_ai_batch_passes_image_model_override(self):

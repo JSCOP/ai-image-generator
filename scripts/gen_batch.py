@@ -12,7 +12,7 @@ Preset shape (all fields optional unless noted):
   "size": "1920x1080",                      # exact output size
   "quality": "high",                        # low|medium|high
   "model": "gpt-5.5",                       # CLIProxyAPI main model
-  "image_model": "gpt-image-2.5",
+  "image_model": "gpt-image-2.6",
   "global_style": "concept art, ...",       # appended to every prompt
   "negative": "no real brand logos, ...",   # appended as constraints line
   "categories": [                           # required, length >= 1

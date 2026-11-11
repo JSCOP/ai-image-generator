@@ -20,7 +20,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::Semaphore;
 use tokio_util::sync::CancellationToken;
 
-pub const DEFAULT_IMAGE_MODEL: &str = "gpt-image-2.5";
+pub const DEFAULT_IMAGE_MODEL: &str = "gpt-image-2.6";
 pub const DEFAULT_CONCURRENCY: i64 = 30;
 pub const MAX_CONCURRENCY: i64 = 32;
 pub const DEFAULT_RETRIES: i64 = 2;
@@ -270,7 +270,7 @@ impl Runner {
             } else if object.get("keep_outside_mask") == Some(&Value::Bool(false)) {
                 "keep_outside_mask false is not supported: pixels outside the mask are always kept"
             } else if truthy(object.get("remove_background")) {
-                "remove_background is not supported yet (planned for stage 4); use background \"transparent\" with gpt-image-2.5-sunburst or gpt-image-2.5-flare"
+                "remove_background is not supported yet (planned for stage 4); use background \"transparent\" with gpt-image-2.6-sunburst or gpt-image-2.6-flare"
             } else {
                 continue;
             };

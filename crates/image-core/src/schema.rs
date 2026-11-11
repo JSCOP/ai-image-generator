@@ -16,8 +16,9 @@ pub fn schema_json() -> Value {
         "model": {"type": "string", "description": "ignored with a warning: the legacy Responses API path was removed"},
         "image_model": {
             "type": "string", "default": DEFAULT_IMAGE_MODEL, "description": "gpt-image-*, gemini-*-image, or grok-imagine-*",
-            "examples": ["gpt-image-2.5", "gpt-image-2.5-flare", "gpt-image-2.5-sunburst", "gpt-image-2", "gemini-3.1-flash-image",
-                         "grok-imagine-image-2.0", "grok-imagine-image-quality", "grok-imagine-image"],
+            "examples": ["gpt-image-2.6", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "gpt-image-2.5", "gpt-image-2.5-flare",
+                         "gpt-image-2.5-sunburst", "gpt-image-2", "gemini-3.1-flash-image", "grok-imagine-image-2.0",
+                         "grok-imagine-image-quality", "grok-imagine-image"],
         },
         "action": {"type": "string", "enum": ["auto", "generate", "edit"], "default": "generate", "description": "image tool action; use edit for GPT reference-image restyling"},
         "reference_images": {"type": "array<string>", "description": "image paths", "default": []},
@@ -35,7 +36,7 @@ pub fn schema_json() -> Value {
         "seed": {"type": "integer", "optional": true},
         "job_timeout_sec": {"type": "number", "default": 600, "description": "per-image wall-clock timeout seconds; <=0 disables"},
         "background": {"type": "string", "enum": ["auto", "opaque", "transparent"], "default": "auto",
-                       "description": "transparent needs gpt-image-2.5 (CLIProxyAPI), gpt-image-2.5-sunburst or gpt-image-2.5-flare; checked before any request"},
+                       "description": "transparent needs gpt-image-2.6 or gpt-image-2.5 (bare id on CLIProxyAPI) or their -sunburst/-flare variants; checked before any request"},
         "fit": {"type": "string", "enum": ["cover", "contain", "original"],
                 "description": "how provider output becomes the exact size: cover crops the centre, contain pads with transparency, original keeps the provider image at its own size; default contain for transparent, cover otherwise"},
         "original_prompt": {"type": "string", "description": "the user's own request when prompt was rewritten (e.g. translated); saved in each record, never sent"},
@@ -55,7 +56,7 @@ pub fn examples_json() -> Value {
         },
         "single_transparent": {
             "prompt": "A blue ceramic mug with a gold handle, isolated product cutout", "topic": "mug-cutout",
-            "image_model": "gpt-image-2.5-sunburst", "background": "transparent", "size": "1024x1024",
+            "image_model": "gpt-image-2.6-sunburst", "background": "transparent", "size": "1024x1024",
         },
         "single_full": {
             "mode": "single", "prompt": "wizard casting fireball in a torch-lit dungeon", "topic": "wizard-test", "count": 3,

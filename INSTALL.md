@@ -5,7 +5,7 @@
 ## 1. 준비 사항
 
 - Git, 실행 가능한 Python **3.11 이상**, 패키지 다운로드를 위한 인터넷.
-- 이미지를 실제로 생성하려면 접근 가능한 **CLIProxyAPI 서버**, 그 서버의 API 키, 이미지 제공자 인증/크레딧이 필요합니다. 이 저장소는 이미지 클라이언트와 MCP/스킬을 설치합니다. CLIProxyAPI 자체와 계정/OAuth 인증은 포함하지 않습니다.
+- 이미지를 실제로 생성하려면 접근 가능한 **CLIProxyAPI 서버**, 그 서버의 API 키, 이미지 제공자 인증/크레딧이 필요합니다. 이 저장소는 이미지 클라이언트와 MCP/스킬을 설치합니다. CLIProxyAPI 자체와 계정/OAuth 인증은 포함하지 않습니다. 기본 모델 `gpt-image-2.6`(및 `-flare`, `-sunburst`)은 **CLIProxyAPI 8.0.56 이상**에서만 목록에 나옵니다. 다른 PC의 프록시를 쓰면 그 프록시 PC만 이 버전이면 됩니다.
 - 스킬을 사용할 경우 Codex, Claude Code 또는 OMP 중 사용할 에이전트가 필요합니다. CLI만 직접 사용할 때는 에이전트가 필요 없습니다.
 
 먼저 PowerShell에서 확인합니다. `python`이 다른 앱의 깨진 가상환경을 가리킬 수 있으므로 Windows에서는 `py -3`를 우선 사용합니다.
@@ -239,6 +239,7 @@ Claude Code를 쓰면 `--agent codex`를 `--agent claude`로 바꿉니다. 둘 �
 | 연결 시간 초과 / connection refused | `CLIPROXY_BASE_URL` 설정 여부(없으면 로컬만 시도), 실제 프록시 실행 여부, URL/포트, 프록시 PC 주소 변경, Tailscale 로그인, 네트워크/방화벽. |
 | HTTP 401/403 | 해당 CLIProxyAPI 서버에 설정된 키와 제공자 인증. 웹 계정 비밀번호를 API 키로 쓰지 않습니다. |
 | 모델이 없음 / 크레딧 오류 | `--list-models`의 실제 목록과 해당 제공자 계정/크레딧. 다른 모델로 몰래 바꾸지 않습니다. |
+| `gpt-image-2.6` 계열이 목록에 없음 | 연결한 CLIProxyAPI가 8.0.56 미만입니다. 프록시 PC에서 `cli-proxy-api.exe -h` 첫 줄로 버전을 확인하고 최신 릴리스로 교체·재시작합니다(`config.yaml`, `auths`는 유지). 교체 전까지는 `gpt-image-2.5`를 명시해 사용합니다. |
 | MCP 파일 접근 거부 | 해당 프로젝트/참조 폴더를 `--allow-root`로 지정. |
 | MCP state 잠금 오류 | 같은 state의 기존 서버를 종료하거나 클라이언트별 `--state-dir` 지정. |
 | Git pull 실패 | `git status`와 원격/브랜치를 확인하고 로컬 변경을 보존. ZIP이면 새 clone으로 설치. |

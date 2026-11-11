@@ -408,7 +408,7 @@
           onchange={(v) => (form.transparent = v === 'transparent')}
         />
         {#if model && !caps.transparency}
-          <p class="hint below">{caps.transparencyReason} 투명 배경은 gpt-image-2.5-sunburst / -flare처럼 지원하는 모델에서 고를 수 있습니다.</p>
+          <p class="hint below">{caps.transparencyReason} 투명 배경은 gpt-image-2.6-sunburst / -flare처럼 지원하는 모델에서 고를 수 있습니다.</p>
         {:else if form.transparent}
           <p class="hint below">투명 PNG로 저장하고, 투명 픽셀 비율을 기록합니다.</p>
         {/if}

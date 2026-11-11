@@ -62,8 +62,14 @@ def _model(model_id: str, label: str, provider: str, reference_images: bool, not
 
 _GROK_NOTE = "참조 이미지를 받으면 요청 전에 거부. 크기는 16px 단위로 패딩 요청. "
 MODELS: list[dict[str, Any]] = [
-    _model("gpt-image-2.5", "GPT Image 2.5 (최신)", "OpenAI", True,
+    _model("gpt-image-2.6", "GPT Image 2.6 (최신)", "OpenAI", True,
            "최신 GPT 이미지 모델. 참조가 있으면 자동으로 edit 호출. "),
+    _model("gpt-image-2.6-flare", "GPT Image 2.6 Flare", "OpenAI", True,
+           "GPT Image 2.6 빠른 변형. 참조가 있으면 자동으로 edit 호출. "),
+    _model("gpt-image-2.6-sunburst", "GPT Image 2.6 Sunburst", "OpenAI", True,
+           "GPT Image 2.6 정밀 변형(편집 일관성). 참조가 있으면 자동으로 edit 호출. "),
+    _model("gpt-image-2.5", "GPT Image 2.5", "OpenAI", True,
+           "이전 세대 모델. 참조가 있으면 자동으로 edit 호출. "),
     _model("gpt-image-2.5-flare", "GPT Image 2.5 Flare", "OpenAI", True,
            "GPT Image 2.5 변형. 참조가 있으면 자동으로 edit 호출. "),
     _model("gpt-image-2.5-sunburst", "GPT Image 2.5 Sunburst", "OpenAI", True,

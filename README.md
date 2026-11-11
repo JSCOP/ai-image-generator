@@ -34,7 +34,7 @@ MCP 사용 순서는 `plan_generation` → `start_generation` → `get_job`이�
 
 ## 지원 모델
 
-- **ChatGPT 계열:** `gpt-image-2.5`(최신, 기본값), `gpt-image-2.5-flare`, `gpt-image-2.5-sunburst`, `gpt-image-2`, `gpt-image-1.5`. 참조가 있으면 이미지 편집 API를 사용합니다.
+- **ChatGPT 계열:** `gpt-image-2.6`(최신, 기본값), `gpt-image-2.6-flare`(빠름), `gpt-image-2.6-sunburst`(정밀·편집 일관성), 이전 세대 `gpt-image-2.5`, `gpt-image-2.5-flare`, `gpt-image-2.5-sunburst`, `gpt-image-2`, `gpt-image-1.5`. 참조가 있으면 이미지 편집 API를 사용합니다. 2.6 계열은 CLIProxyAPI 8.0.56 이상이 필요합니다.
 - **Gemini:** `gemini-3.1-flash-image`. 참조 이미지를 포함한 생성이 가능합니다.
 - **Grok:** `grok-imagine-image-2.0`, `grok-imagine-image-quality`, `grok-imagine-image`. 현재 생성 경로에서는 참조 이미지를 지원하지 않습니다.
 - 카탈로그에 있는 모델과 현재 계정에서 사용 가능한 모델은 다릅니다. `python tools/ai_image.py --list-models`가 실제 `/models` 목록을 보여 줍니다. 할당량·크레딧·제공자 상태에 따라 실생성은 실패할 수 있습니다.
@@ -89,7 +89,7 @@ Invoke-WebRequest -UseBasicParsing `
 
 에이전트는 `tools/ai_image.py`를 우선 사용합니다. JSON 입력을 받고 JSON 한 줄을 반환하므로 Claude Code / Codex / Hermes에서 결과 경로를 안정적으로 파싱할 수 있습니다.
 
-모델을 지정하지 않으면 선택 질문 없이 `gpt-image-2.5`를 사용합니다. `python tools/ai_image.py --list-models`로 연결과 모델 사용 가능 여부를 확인하고, 요청한 모델이 없으면 오류를 알립니다. 사용자가 모델을 직접 지정하면 그 정확한 ID를 우선합니다. `gpt-image-2.5-flare`, `gpt-image-2.5-sunburst`, Gemini, Grok도 명시적으로 선택할 수 있습니다. 대화에서 선택한 모델은 후속 요청에 유지하며, "기본 모델로"라고 요청하면 `gpt-image-2.5`로 돌아옵니다.
+모델을 지정하지 않으면 선택 질문 없이 `gpt-image-2.6`을 사용합니다. `python tools/ai_image.py --list-models`로 연결과 모델 사용 가능 여부를 확인하고, 요청한 모델이 없으면 오류를 알립니다. 사용자가 모델을 직접 지정하면 그 정확한 ID를 우선합니다. `gpt-image-2.6-flare`, `gpt-image-2.6-sunburst`, 이전 2.5 계열, Gemini, Grok도 명시적으로 선택할 수 있습니다. 대화에서 선택한 모델은 후속 요청에 유지하며, "기본 모델로"라고 요청하면 `gpt-image-2.6`으로 돌아옵니다.
 
 ## Rust CLI (이전 중, 2단계)
 
@@ -120,12 +120,12 @@ Remove-Variable k
 
 target/release/image-cli profile list            # 키 값은 나오지 않고 key_configured만 표시
 target/release/image-cli profile check local     # 서버 접근 → 인증 → 모델 목록 (유료 생성 없음)
-target/release/image-cli --profile local --json '{"prompt":"...","topic":"x","image_model":"gpt-image-2.5"}'
+target/release/image-cli --profile local --json '{"prompt":"...","topic":"x","image_model":"gpt-image-2.6"}'
 ```
 
-종류는 `cliproxy`, `openai`, `gemini`, `xai`, `openai_compatible`입니다. 연결은 spec `profile` 또는 `--profile` → 프로세스 `CLIPROXY_BASE_URL` → 사용자 환경변수 `CLIPROXY_BASE_URL` → 기본 프로필 순서로 정합니다. 고른 프로필이 없으면 다른 주소·키를 빌리지 않고 호출 전에 오류를 냅니다. 키가 꼭 필요한 공식 API 종류(`openai`·`gemini`·`xai`) 프로필에 저장된 키가 없을 때도 호출 전에 오류입니다. `cliproxy`·`openai_compatible` 프로필은 키 없이도 쓸 수 있고, 이때는 인증 헤더 없이 보내며 환경변수 키를 빌리지 않습니다. 프로필 종류와 맞지 않는 모델(예: Gemini 프로필에 `gpt-image-2.5`)도 호출 전에 거부합니다. 동시 실행 기본값은 `cliproxy`·`openai_compatible` 30, 공식 API(`openai`·`gemini`·`xai`) 4이며 `profile add/update --concurrency N`이나 spec `concurrency`로 바꿉니다. 공식 API 직접 연결은 문서 근거로 구현했고 아직 실제 키로 확인하지 않았습니다. OpenAI 공식 API에는 접미사 없는 `gpt-image-2.5` ID가 없으므로 `gpt-image-2.5-sunburst`나 `-flare`를 지정하세요.
+종류는 `cliproxy`, `openai`, `gemini`, `xai`, `openai_compatible`입니다. 연결은 spec `profile` 또는 `--profile` → 프로세스 `CLIPROXY_BASE_URL` → 사용자 환경변수 `CLIPROXY_BASE_URL` → 기본 프로필 순서로 정합니다. 고른 프로필이 없으면 다른 주소·키를 빌리지 않고 호출 전에 오류를 냅니다. 키가 꼭 필요한 공식 API 종류(`openai`·`gemini`·`xai`) 프로필에 저장된 키가 없을 때도 호출 전에 오류입니다. `cliproxy`·`openai_compatible` 프로필은 키 없이도 쓸 수 있고, 이때는 인증 헤더 없이 보내며 환경변수 키를 빌리지 않습니다. 프로필 종류와 맞지 않는 모델(예: Gemini 프로필에 `gpt-image-2.6`)도 호출 전에 거부합니다. 동시 실행 기본값은 `cliproxy`·`openai_compatible` 30, 공식 API(`openai`·`gemini`·`xai`) 4이며 `profile add/update --concurrency N`이나 spec `concurrency`로 바꿉니다. 공식 API 직접 연결은 문서 근거로 구현했고 아직 실제 키로 확인하지 않았습니다. OpenAI 공식 API에는 접미사 없는 `gpt-image-2.6`·`gpt-image-2.5` ID가 없으므로 `gpt-image-2.6-sunburst`나 `-flare`를 지정하세요.
 
-투명 배경은 `"image_model":"gpt-image-2.5-sunburst","background":"transparent"`로 요청하며 결과는 비율을 유지한 투명 여백(`fit:"contain"`)으로 저장됩니다. Python과 다른 점은 [docs/RUST_PARITY.md](docs/RUST_PARITY.md)에 있습니다. 검증: `cargo test --workspace`(Python `.venv`가 있으면 동등성 비교 포함).
+투명 배경은 `"image_model":"gpt-image-2.6-sunburst","background":"transparent"`로 요청하며 결과는 비율을 유지한 투명 여백(`fit:"contain"`)으로 저장됩니다. CLIProxyAPI에서는 `gpt-image-2.6`, `-flare`, `-sunburst` 모두 실제 알파 채널을 반환했습니다(2026-11-10 실측). Python과 다른 점은 [docs/RUST_PARITY.md](docs/RUST_PARITY.md)에 있습니다. 검증: `cargo test --workspace`(Python `.venv`가 있으면 동등성 비교 포함).
 
 ## Image Studio 앱 (3단계, 1차판)
 
@@ -142,7 +142,7 @@ pnpm --dir apps/studio dev                           # 브라우저만으로 화
 
 화면 셋(왼쪽 아이콘으로 이동):
 
-- **편집**: 결과 보기·갤러리 상세의 "편집", 참조 이미지 썸네일의 연필 버튼으로 엽니다. "영역 칠하기"로 바꿀 곳을 칠하거나 "그리기"로 대략 그린 뒤 바꿀 내용을 쓰고 "칠한 부분 수정"을 누르면, 칠한 곳 주변만 잘라 모델에 보내고(칠한 곳 위치를 알려 주는 흑백 안내 그림 포함) 결과를 칠한 곳에만 덮어씁니다. 칠한 곳 밖은 원본 픽셀 그대로입니다. CLIProxyAPI가 OpenAI `mask`를 무시하는 것을 실측(2026-10-19)해 이렇게 처리합니다. 마스크(`<topic>-mask.png`)와 그린 그림(`<topic>-drawn.png`)은 metadata 폴더에 남습니다. "내 PC에서 배경 지우기"는 ISNet(DIS `isnet-general-use`, Apache-2.0) 모델을 ONNX Runtime으로 CPU에서 돌려 원본 픽셀은 그대로 두고 배경만 투명하게 한 새 이미지를 만듭니다(처음 한 번 모델 170MB를 앱 폴더 `models/`에 내려받고 SHA-256 확인, 1024px 기준 1초 안팎). "AI로 투명 배경 다시 그리기"는 투명 배경 모델(`gpt-image-2.5`, `-sunburst`, `-flare`)로 이미지를 다시 그립니다(모양이 조금 바뀔 수 있고 비용이 듭니다).
+- **편집**: 결과 보기·갤러리 상세의 "편집", 참조 이미지 썸네일의 연필 버튼으로 엽니다. "영역 칠하기"로 바꿀 곳을 칠하거나 "그리기"로 대략 그린 뒤 바꿀 내용을 쓰고 "칠한 부분 수정"을 누르면, 칠한 곳 주변만 잘라 모델에 보내고(칠한 곳 위치를 알려 주는 흑백 안내 그림 포함) 결과를 칠한 곳에만 덮어씁니다. 칠한 곳 밖은 원본 픽셀 그대로입니다. CLIProxyAPI가 OpenAI `mask`를 무시하는 것을 실측(2026-10-19)해 이렇게 처리합니다. 마스크(`<topic>-mask.png`)와 그린 그림(`<topic>-drawn.png`)은 metadata 폴더에 남습니다. "내 PC에서 배경 지우기"는 ISNet(DIS `isnet-general-use`, Apache-2.0) 모델을 ONNX Runtime으로 CPU에서 돌려 원본 픽셀은 그대로 두고 배경만 투명하게 한 새 이미지를 만듭니다(처음 한 번 모델 170MB를 앱 폴더 `models/`에 내려받고 SHA-256 확인, 1024px 기준 1초 안팎). "AI로 투명 배경 다시 그리기"는 투명 배경 모델(`gpt-image-2.6`·`gpt-image-2.5`와 각 `-sunburst`, `-flare`, 기본 `gpt-image-2.6`)로 이미지를 다시 그립니다(모양이 조금 바뀔 수 있고 비용이 듭니다).
 - **생성**: 왼쪽에서 프롬프트·피할 것·연결·모델·크기·품질·장수(1~50)·참조 이미지(최대 4장, 장당 10MB)·배경(투명은 지원 모델만)·맞추는 방식을 고르고 "N장 생성". 프롬프트 아래 "영어로 다듬기"는 고른 글 모델(기본 `gpt-6-luna`, 연결의 글 모델 모두 선택 가능)로 자세한 영어 프롬프트를 만들어 미리 보여 주고, "적용"해야 바뀝니다. 적용하면 원래 쓴 요청(예: "남자 귀여운 캐릭터")은 프롬프트 아래에 남고, 생성 기록에 `original_prompt`로 함께 저장됩니다(모델에는 보내지 않음). 결과 보기·갤러리 상세에서 원래 요청과 보낸 영어 프롬프트를 따로 복사할 수 있고, "원래 요청으로 다시 다듬기"로 원래 요청을 프롬프트 칸에 되돌려 고친 뒤 다시 다듬을 수 있습니다. GPT 모델에는 정한 크기의 모양(예: "wide landscape 16:9 (1920x1080)")을 프롬프트 끝에 한 줄 붙여 보냅니다. CLIProxyAPI 뒤의 모델이 `size`를 무시하고 내용에 맞춰 세로·정사각형으로 그리는 일을 막기 위해서입니다(2026-10-19 실측: 붙이기 전 3/3 세로, 붙인 뒤 3/3 16:9). 맞추는 방식은 모델이 다른 비율로 그림을 보냈을 때 쓰며 기본은 자르지 않는 "여백 채움"(투명 여백), 그 밖에 "원본 크기"(받은 크기 그대로)와 "잘라 채움"이 있습니다. 가운데에 실행마다 장별 대기·생성 중·재시도(원인)·완료·실패(원인) 카드와 진행 막대가 나옵니다. 생성 중에도 "N장 생성"으로 다른 생성을 더 시작할 수 있고(실행마다 따로 진행·취소, 최신이 위), 끝난 실행은 ×로 목록에서 지웁니다(이미지는 남음). 실행 머리글·이미지 보기·갤러리 상세의 "프롬프트 복사"는 보낸 그대로의 프롬프트(피할 것은 `Avoid:` 줄)를 클립보드에 넣습니다. 오른쪽 기록에서 지난 결과를 다시 보거나 "이 설정 다시 쓰기"·"이어서 생성"을 고릅니다. 참조 이미지는 끌어 놓기·파일 고르기 말고 Ctrl+V로도 붙여 넣을 수 있습니다(붙여 넣은 그림은 작업 폴더 `ImageGallery/references/`에 새 파일로 저장). 연결이 없으면 "연결을 먼저 추가하세요"와 연결 화면 버튼이 나옵니다.
 - **갤러리**: 작업 폴더(기본 `%USERPROFILE%\Pictures\Image Studio`)와 추가한 폴더의 결과를 날짜별로 봅니다. 폴더·상태(완료/실패/파일 없음)·검색으로 거르고, 고른 이미지의 기록(모델, 원본 크기→저장 크기, 요청 ID 등)을 오른쪽에서 봅니다. 사라진 폴더는 "찾을 수 없음"으로 표시되고 나머지는 그대로 보입니다. 폴더를 목록에서 빼도 파일은 지우지 않습니다.
 - **연결**: CLIProxyAPI·OpenAI·Gemini·xAI·OpenAI 호환 연결을 추가·수정·삭제하고, "연결 확인"으로 서버·인증·모델·마지막 생성 4단계를 봅니다(이미지를 만들지 않아 비용 없음). 키는 입력만 받고 다시 보여 주지 않습니다.
@@ -187,7 +187,7 @@ ImageGallery/output/<topic>/<filename>.png
 - `-o <file>`: 출력 파일명 또는 경로
 - `--size 1920x1080`: 최종 결과 파일의 정확한 크기
 - `--quality low|medium|high`: 품질. 생략 시 `high`
-- `--image-model <id>`: 이미지 provider 모델. 생략 시 `gpt-image-2.5`
+- `--image-model <id>`: 이미지 provider 모델. 생략 시 `gpt-image-2.6`
 - `--reference-image <path>`: 참조 이미지. 여러 번 지정 가능
 - `--events <path>`: 요청한 경우에만 원본 API 응답 저장 (metadata 쪽 경로 사용)
 
@@ -211,7 +211,7 @@ python scripts\gen_batch.py presets\extraction-rpg.json --count 100 --resume
 - `--retries N`: 일시적 실패(429·5xx·연결 끊김·타임아웃) 시 장당 추가 시도 횟수(기본 2)
 - `--seed N`: 카테고리/템플릿 선택 시드
 - `--topic <name>`: preset의 `topic` 덮어쓰기
-- `--image-model <id>`: preset의 `image_model` 덮어쓰기. 지정하지 않으면 preset의 명시 모델을 유지하고, preset에도 없으면 `gpt-image-2.5`
+- `--image-model <id>`: preset의 `image_model` 덮어쓰기. 지정하지 않으면 preset의 명시 모델을 유지하고, preset에도 없으면 `gpt-image-2.6`
 - `--topic-root <dir>`: 작업 공간 또는 ImageGallery 경로
 - `--resume`: 이미 존재하는 PNG는 건너뜀
 - `--dry-run`: 계획 JSON만 출력하며 파일·API 요청을 만들지 않음
@@ -243,7 +243,7 @@ python scripts\gen_batch.py presets\extraction-rpg.json --count 100 --resume
   "size": "1920x1080",
   "quality": "high",
   "model": "gpt-5.5",
-  "image_model": "gpt-image-2.5",
+  "image_model": "gpt-image-2.6",
   "global_style": "전 이미지에 공통으로 붙는 스타일 문장",
   "negative": "전 이미지에 공통으로 붙는 금지 항목",
   "categories": [

@@ -1,6 +1,6 @@
 // Editor choices as plain functions: which models fit, and the GenerateInput each editor action starts.
 
-import { ENV_CHOICE } from './generateForm';
+import { DEFAULT_IMAGE_MODEL, ENV_CHOICE } from './generateForm';
 import type { GenerateInput, ModelView, ReferenceView } from './types';
 
 /** Prompt of "AI로 투명 배경": the model redraws the image without its background. */
@@ -15,11 +15,11 @@ export function pickEditModel(models: ModelView[], current: string): string {
   return usable.find((m) => m.id === current)?.id ?? usable[0]?.id ?? '';
 }
 
-/** A model with transparent output that also takes the image: current, then gpt-image-2.5, then any; '' when none. */
+/** A model with transparent output that also takes the image: current, then gpt-image-2.6, then any; '' when none. */
 export function pickTransparentModel(models: ModelView[], current: string): string {
   const usable = models.filter((m) => m.transparency && m.references);
   return (
-    usable.find((m) => m.id === current)?.id ?? usable.find((m) => m.id === 'gpt-image-2.5')?.id ?? usable[0]?.id ?? ''
+    usable.find((m) => m.id === current)?.id ?? usable.find((m) => m.id === DEFAULT_IMAGE_MODEL)?.id ?? usable[0]?.id ?? ''
   );
 }
 

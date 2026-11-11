@@ -10,7 +10,13 @@ const m = (id: string, references: boolean, transparency: boolean): ModelView =>
   maxReferences: references ? 4 : 0,
   transparency,
 });
-const models = [m('grok-imagine-image-2.0', false, false), m('gemini-3.1-flash-image', true, false), m('gpt-image-2.5', true, true), m('gpt-image-2.5-sunburst', true, true)];
+const models = [
+  m('grok-imagine-image-2.0', false, false),
+  m('gemini-3.1-flash-image', true, false),
+  m('gpt-image-2.5', true, true),
+  m('gpt-image-2.6-sunburst', true, true),
+  m('gpt-image-2.6', true, true),
+];
 const source = { path: 'C:\\g\\a.png', name: 'a.png', bytes: 10, width: 1536, height: 1024 };
 
 describe('model choice', () => {
@@ -20,9 +26,9 @@ describe('model choice', () => {
     expect(pickEditModel([m('grok', false, false)], 'grok')).toBe('');
   });
 
-  it('makes transparency with a transparent model, gpt-image-2.5 first', () => {
-    expect(pickTransparentModel(models, 'gpt-image-2.5-sunburst')).toBe('gpt-image-2.5-sunburst');
-    expect(pickTransparentModel(models, 'gemini-3.1-flash-image')).toBe('gpt-image-2.5');
+  it('makes transparency with a transparent model, gpt-image-2.6 first', () => {
+    expect(pickTransparentModel(models, 'gpt-image-2.6-sunburst')).toBe('gpt-image-2.6-sunburst');
+    expect(pickTransparentModel(models, 'gemini-3.1-flash-image')).toBe('gpt-image-2.6');
     expect(pickTransparentModel(models.slice(0, 2), 'x')).toBe('');
   });
 });

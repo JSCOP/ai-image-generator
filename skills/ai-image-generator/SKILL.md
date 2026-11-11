@@ -9,9 +9,9 @@ description: Use for generating, editing, restyling, upscaling, or batch-creatin
 
 1. Resolve the destination from the user's request. An explicitly named project, or a new project the user asks you to create, is the destination root. Use the active workspace only when no project destination was requested. Announce the absolute project root and planned image path before generation; run this repository's tools with that root explicitly in `topic_root`.
 2. Query the current proxy with `python tools/ai_image.py --list-models` from the repository root. This returns only supported image IDs and their reference-image support; an advertised model can still fail because of quota/provider errors. If discovery fails, report the connection error instead of presenting the static provider notes below as an available list.
-3. If the user has not specified or selected a model, use `gpt-image-2.5` immediately after discovery, without asking a model-selection question. Generic GPT image requests and delegation such as "알아서" also use this default. "기본 모델로" resets the choice to `gpt-image-2.5`.
+3. If the user has not specified or selected a model, use `gpt-image-2.6` immediately after discovery, without asking a model-selection question. Generic GPT image requests and delegation such as "알아서" also use this default. "기본 모델로" resets the choice to `gpt-image-2.6`.
 4. An exact model in the request overrides the default and any previous choice. Reuse an explicitly selected model for follow-up work in the same conversation until the user changes it or requests the default. Keep the choice in conversation context, without creating preference files. Show model choices when the user asks to choose; clarify only an ambiguous explicitly requested alternative or an incompatible/unavailable model.
-5. Pass the resolved ID unchanged as `image_model` in every executed spec (and in per-job overrides when applicable). For example, choosing `gpt-image-2.5-sunburst` must send that complete ID rather than `gpt-image-2.5`. If the default or chosen model is unavailable, report the problem and ask for an alternative instead of silently substituting another model. Grok is text-only; GPT/Gemini support references.
+5. Pass the resolved ID unchanged as `image_model` in every executed spec (and in per-job overrides when applicable). For example, choosing `gpt-image-2.6-sunburst` must send that complete ID rather than `gpt-image-2.6`. If the default or chosen model is unavailable, report the problem and ask for an alternative instead of silently substituting another model. Grok is text-only; GPT/Gemini support references.
 
 ## Local installation
 
@@ -35,11 +35,12 @@ The repository is the single source of truth. Agent skill folders are directory 
 
 ## Providers
 
-- The default image model is `gpt-image-2.5`; skill use explicitly sets the resolved `image_model`. A user-selected exact ID takes priority. Grok rejects reference images; use a selected GPT image model with `action: "edit"` or Gemini for reference work.
+- The default image model is `gpt-image-2.6`; skill use explicitly sets the resolved `image_model`. A user-selected exact ID takes priority. Grok rejects reference images; use a selected GPT image model with `action: "edit"` or Gemini for reference work.
 - `grok-imagine-image-2.0`, `grok-imagine-image-quality`, `grok-imagine-image`: xAI text-to-image. Verified working 2026-08-28. Reference editing is not implemented by this CLI.
 - `gemini-3.1-flash-image`: Gemini native generation with reference images. Verified working 2026-08-28.
-- `gpt-image-2.5`: latest GPT image model. Direct generation and reference editing through the Image API verified working 2026-09-30. Prefer it for GPT requests unless the user names another model.
-- `gpt-image-2.5-flare`, `gpt-image-2.5-sunburst`: GPT Image 2.5 variants. Direct generation verified working 2026-09-30; they use the same Image API generation/edit path.
+- `gpt-image-2.6`: latest GPT image model (OpenAI release 2026-11-04; needs CLIProxyAPI 8.0.56+). Direct generation, reference editing, and transparent background through the Image API verified working 2026-11-10. Prefer it for GPT requests unless the user names another model.
+- `gpt-image-2.6-sunburst` (detail and edit consistency), `gpt-image-2.6-flare` (faster): GPT Image 2.6 variants and the official OpenAI API IDs. Direct generation and transparent background verified working 2026-11-10; they use the same Image API generation/edit path.
+- `gpt-image-2.5`, `gpt-image-2.5-flare`, `gpt-image-2.5-sunburst`: previous GPT image models. Direct generation verified working 2026-09-30; `gpt-image-2.5` reference editing verified 2026-09-30.
 - `gpt-image-2`: previous OpenAI image model (snapshot `gpt-image-2-2026-04-21`). Direct generation and reference editing verified working 2026-09-04.
 - `gpt-image-1.5`: previous OpenAI image model. The direct Image API path is supported but has not been re-verified since replacing the broken Responses path.
 - `gemini-3.1-pro`: reasoning/vision model, not the image generator.
@@ -81,7 +82,7 @@ For T2IN work, use the user's actual T2IN checkout as the destination rather tha
 | Explicit different jobs | `mode: "jobs"`, `jobs: [{id, prompt, ...}]` |
 | Preset dataset | `mode: "batch"`, `preset`, `count`, first `dry_run: true` |
 | References | `reference_images: ["absolute/path.png"]` |
-| Reference restyle | `image_model: "gpt-image-2.5"`, `action: "edit"`; Gemini remains available for comparison |
+| Reference restyle | `image_model: "gpt-image-2.6"`, `action: "edit"`; Gemini remains available for comparison |
 | New composition | `action: "generate"` |
 | Partial-run recovery | same topic/count plus `resume: true` |
 | Standard size | `1920x1080`; the CLI pads/buckets provider requests and saves the exact requested dimensions |
@@ -97,7 +98,7 @@ For T2IN work, use the user's actual T2IN checkout as the destination rather tha
 Generative models do not guarantee CAD-coordinate identity. For the best structure retention:
 
 1. Use the structure/blueprint image as the only reference.
-2. Use `gpt-image-2.5` with `action: "edit"`; compare 1–2 samples with Gemini when structure retention is critical.
+2. Use `gpt-image-2.6` with `action: "edit"`; compare 1–2 samples with Gemini when structure retention is critical.
 3. Describe the desired visual style in text instead of supplying a second style-layout image.
 4. Explicitly lock perimeter, partitions, openings, facility count/order/spacing, circulation, and source rotation.
 5. Generate 1–2 samples first and compare them directly with the source.
@@ -129,7 +130,7 @@ For airport security maps, keep facility interpretation inside existing source f
   "count": 2,
   "size": "1920x1080",
   "quality": "high",
-  "image_model": "gpt-image-2.5",
+  "image_model": "gpt-image-2.6",
   "action": "edit",
   "resume": true,
   "reference_images": [
@@ -161,4 +162,4 @@ After each real run:
 
 ## Required model disclosure
 
-Every final response when using this skill must state the exact requested `image_model`, including its variant (for example, `사용 모델(요청 ID): gpt-image-2.5-sunburst`). Read it from the saved image metadata or executed specification, not from an assumed default; resumed images use their existing metadata. If `response_model` is present, also report the provider's returned identifier, especially if it differs. An alias such as `gpt-image-2.5` is not proof that `sunburst` ran internally: when the proxy omits the resolved model, say the internal variant is unverified if the user asks. For multiple models, map each output/group to its model. If generation fails, state the attempted model and failure; if no model was invoked, explicitly say generation did not run and label any requested model as planned. Include this disclosure even when the response otherwise only links to or displays an image, and link the saved file with an absolute path so the destination is clear.
+Every final response when using this skill must state the exact requested `image_model`, including its variant (for example, `사용 모델(요청 ID): gpt-image-2.6-sunburst`). Read it from the saved image metadata or executed specification, not from an assumed default; resumed images use their existing metadata. If `response_model` is present, also report the provider's returned identifier, especially if it differs. An alias such as `gpt-image-2.6` is not proof that `sunburst` ran internally: when the proxy omits the resolved model, say the internal variant is unverified if the user asks. For multiple models, map each output/group to its model. If generation fails, state the attempted model and failure; if no model was invoked, explicitly say generation did not run and label any requested model as planned. Include this disclosure even when the response otherwise only links to or displays an image, and link the saved file with an absolute path so the destination is clear.

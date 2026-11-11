@@ -582,7 +582,7 @@ def make_contact_sheet(scope: str, root: Path) -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="T2IN event hazard top-down CCTV dataset runner")
-    parser.add_argument("--image-model", default=DEFAULT_IMAGE_MODEL, help="Image model (default: gpt-image-2.5)")
+    parser.add_argument("--image-model", default=DEFAULT_IMAGE_MODEL, help="Image model (default: gpt-image-2.6)")
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("plan", help="Write deterministic manifests and summary only")

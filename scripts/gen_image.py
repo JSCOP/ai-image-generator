@@ -59,7 +59,7 @@ def configured_base_url() -> str | None:
 
 DEFAULT_BASE_URL = default_base_url()
 DEFAULT_MODEL = "gpt-5.5"
-DEFAULT_IMAGE_MODEL = "gpt-image-2.5"
+DEFAULT_IMAGE_MODEL = "gpt-image-2.6"
 DEFAULT_TOPIC = "image-request"
 DEFAULT_TOPIC_ROOT = str(Path.cwd())
 # Exit code for failures worth retrying (rate limits, upstream 5xx, connection loss, timeouts).

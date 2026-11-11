@@ -67,7 +67,7 @@ async fn spec_profile_selects_connection_and_records_success() {
     let status = s.store.generation_status().unwrap();
     let last = status.get(&id).expect("status recorded");
     assert!(last.ok);
-    assert_eq!(last.model, "gpt-image-2.5");
+    assert_eq!(last.model, "gpt-image-2.6");
     assert!(last.at > 0.0);
     assert_eq!(last.category, None);
     // Environment connections are not profiles and record nothing.
@@ -158,13 +158,13 @@ async fn openai_profile_refuses_the_bare_default_model_offline() {
     let p = ok_provider(0);
     let s = Setup::new();
     let id = s.add("openai", ProviderKind::Openai, Some(&p.base_url()), Some("sk-test"));
-    // No image_model: the runner default gpt-image-2.5 does not exist on the official API.
-    for extra in [json!({"profile": "openai"}), json!({"profile": "openai", "image_model": "gpt-image-2.5", "dry_run": true})] {
+    // No image_model: the runner default gpt-image-2.6 does not exist on the official API.
+    for extra in [json!({"profile": "openai"}), json!({"profile": "openai", "image_model": "gpt-image-2.6", "dry_run": true})] {
         let out = s.go(spec(extra), MapEnv::new(&[], &[])).await;
         assert_eq!(out.exit_code, 2, "{}", out.result);
         assert_eq!(out.result["error_category"], "unsupported", "{}", out.result);
         let message = out.result["error"].as_str().unwrap();
-        assert!(message.contains("gpt-image-2.5-sunburst") && message.contains("gpt-image-2.5-flare"), "{message}");
+        assert!(message.contains("gpt-image-2.6-sunburst") && message.contains("gpt-image-2.6-flare"), "{message}");
     }
     assert!(p.requests().is_empty());
     assert!(!s.store.generation_status().unwrap().contains_key(&id));

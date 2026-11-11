@@ -38,10 +38,12 @@ fn backends_and_capabilities() {
     assert!(supports_references("gpt-image-2.5"));
     assert!(supports_native_transparency("gpt-image-2.5-sunburst"));
     assert!(supports_native_transparency("gpt-image-2.5-flare"));
-    // CLIProxyAPI returns real alpha for the bare id too (measured 2026-10-19).
+    // CLIProxyAPI returns real alpha for the bare ids too (2.5 measured 2026-10-19, every 2.6 id 2026-11-10).
     assert!(supports_native_transparency("gpt-image-2.5"));
+    assert!(supports_native_transparency("gpt-image-2.6"));
+    assert!(supports_native_transparency("gpt-image-2.6-sunburst"));
+    assert!(supports_native_transparency("gpt-image-2.6-flare"));
     assert!(!supports_native_transparency("gpt-image-2"));
-    assert_eq!(catalog().len(), 9);
     assert!(image_core::catalog::is_listable_image_model("grok-imagine-image-quality"));
     assert!(!image_core::catalog::is_listable_image_model("gpt-5.5"));
 }

@@ -121,12 +121,12 @@ class GalleryTests(unittest.TestCase):
             self.assertEqual(calls, [])
             _, result = run(spec)
             self.assertTrue(result["ok"], result)
-            self.assertEqual(calls[-1]["model"], "gpt-image-2.5")
+            self.assertEqual(calls[-1]["model"], "gpt-image-2.6")
             image = workspace / "ImageGallery/output/cute-cat/cute-cat.png"
             record = workspace / "ImageGallery/metadata/cute-cat/cute-cat.png.json"
             self.assertEqual(result["outputs"], [str(image)])
             self.assertEqual(json.loads(record.read_text(encoding="utf-8"))["prompt"], spec["prompt"])
-            self.assertEqual(json.loads(record.read_text(encoding="utf-8"))["image_model"], "gpt-image-2.5")
+            self.assertEqual(json.loads(record.read_text(encoding="utf-8"))["image_model"], "gpt-image-2.6")
             original = image.read_bytes()
             process, result = run(spec)
             self.assertNotEqual(process.returncode, 0)
@@ -143,14 +143,14 @@ class GalleryTests(unittest.TestCase):
             self.assertTrue(result["ok"], result)
             # GPT prompts carry a line naming the requested shape after the user's prompt.
             self.assertEqual({call["prompt"].split("\n\nImage format:")[0]: call["model"] for call in calls[-2:]},
-                             {"sleeping kitten": "gpt-image-2.5", "running kitten": "gpt-image-2.5-flare"})
+                             {"sleeping kitten": "gpt-image-2.6", "running kitten": "gpt-image-2.5-flare"})
             self.assertTrue(all("Image format: square 1:1 (8x8)." in call["prompt"] for call in calls[-2:]))
             preset = workspace / "preset.json"
             preset.write_text(json.dumps({"topic": "batch", "size": "8x8", "categories": [
                 {"name": "cat", "templates": ["fluffy cat"]}]}), encoding="utf-8")
             _, result = run({"mode": "batch", "preset": str(preset), "count": 2})
             self.assertTrue(result["ok"], result)
-            self.assertEqual([call["model"] for call in calls[-2:]], ["gpt-image-2.5"] * 2)
+            self.assertEqual([call["model"] for call in calls[-2:]], ["gpt-image-2.6"] * 2)
             self.assertEqual(len(result["outputs"]), 2)
             output, metadata = topic_dirs(workspace, "batch")
             self.assertEqual(len(list(output.glob("*.png"))), 2)
@@ -188,13 +188,13 @@ class GalleryTests(unittest.TestCase):
                     command.extend(["--image-model", selected])
                 process = subprocess.run(command, env=env, capture_output=True, text=True, encoding="utf-8", timeout=20)
                 self.assertEqual(process.returncode, 0, process.stderr)
-                self.assertEqual(calls[-1]["model"], selected or "gpt-image-2.5")
+                self.assertEqual(calls[-1]["model"], selected or "gpt-image-2.6")
             service = ImageService(root=workspace)
             service.base_url = env["CLIPROXY_BASE_URL"]
             service.key = env["CLIPROXY_API_KEY"]
             try:
                 plan = service.plan_generation(GenerationSpec(prompt="MCP kitten", topic="mcp-cat", size="8x8"))
-                self.assertEqual(plan["spec"]["jobs"][0]["image_model"], "gpt-image-2.5")
+                self.assertEqual(plan["spec"]["jobs"][0]["image_model"], "gpt-image-2.6")
                 selected_plan = service.plan_generation(GenerationSpec(prompt="MCP explicit model", topic="mcp-chosen",
                                                                         image_model="gpt-image-2.5-sunburst"))
                 self.assertEqual(selected_plan["spec"]["jobs"][0]["image_model"], "gpt-image-2.5-sunburst")

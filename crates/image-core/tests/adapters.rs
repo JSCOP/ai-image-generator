@@ -357,6 +357,8 @@ fn capability_table() {
     use ProviderKind::*;
     assert!(supports_native_transparency(Openai, "gpt-image-2.5-sunburst-2026-09-08"));
     assert!(supports_native_transparency(Openai, "gpt-image-2.5-flare"));
+    assert!(supports_native_transparency(Openai, "gpt-image-2.6-sunburst"));
+    assert!(supports_native_transparency(Openai, "gpt-image-2.6-flare"));
     assert!(!supports_native_transparency(Openai, "gpt-image-2"));
     assert!(supports_references(Xai, "grok-imagine-image-2.0"));
     assert!(supports_references(Xai, "grok-imagine-image"));
@@ -366,6 +368,7 @@ fn capability_table() {
     assert!(!supports_references(Cliproxy, "grok-imagine-image"));
     assert!(supports_references(Cliproxy, "gpt-image-2.5"));
     assert!(supports_native_transparency(Cliproxy, "gpt-image-2.5-sunburst"));
+    assert!(supports_native_transparency(Cliproxy, "gpt-image-2.6"));
     assert!(model_supported(Openai, "gpt-image-1.5").is_ok());
     assert_eq!(model_supported(Openai, "grok-imagine-image").unwrap_err().category, Category::Unsupported);
     assert_eq!(model_supported(Gemini, "gpt-image-2.5").unwrap_err().category, Category::Unsupported);
@@ -377,19 +380,21 @@ fn capability_table() {
 }
 
 #[test]
-fn openai_refuses_bare_gpt_image_2_5_with_a_hint() {
+fn openai_refuses_bare_gpt_image_ids_with_a_hint() {
     use ProviderKind::*;
-    for model in ["gpt-image-2.5", "GPT-Image-2.5"] {
+    for (model, family) in [("gpt-image-2.5", "gpt-image-2.5"), ("GPT-Image-2.5", "gpt-image-2.5"), ("gpt-image-2.6", "gpt-image-2.6")] {
         let err = model_supported(Openai, model).unwrap_err();
         assert_eq!(err.category, Category::Unsupported, "{model}");
-        assert!(err.message.contains("gpt-image-2.5-sunburst") && err.message.contains("gpt-image-2.5-flare"), "{}", err.message);
+        assert!(err.message.contains(&format!("{family}-sunburst")) && err.message.contains(&format!("{family}-flare")), "{}", err.message);
     }
-    for model in ["gpt-image-2.5-sunburst", "gpt-image-2.5-flare-2026-09-08", "gpt-image-2", "gpt-image-1-mini"] {
+    for model in ["gpt-image-2.6-sunburst", "gpt-image-2.6-flare", "gpt-image-2.5-sunburst", "gpt-image-2.5-flare-2026-09-08", "gpt-image-2", "gpt-image-1-mini"] {
         assert!(model_supported(Openai, model).is_ok(), "{model}");
     }
-    // Proxies keep accepting the bare id (CLIProxyAPI serves it).
-    assert!(model_supported(Cliproxy, "gpt-image-2.5").is_ok());
-    assert!(model_supported(OpenaiCompatible, "gpt-image-2.5").is_ok());
+    // Proxies keep accepting the bare ids (CLIProxyAPI serves them).
+    for model in ["gpt-image-2.5", "gpt-image-2.6"] {
+        assert!(model_supported(Cliproxy, model).is_ok());
+        assert!(model_supported(OpenaiCompatible, model).is_ok());
+    }
 }
 
 #[tokio::test]

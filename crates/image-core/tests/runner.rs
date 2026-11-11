@@ -266,7 +266,7 @@ async fn model_key_is_ignored_with_warning() {
     let out = r.go(spec(json!({"model": "gpt-5.5"})), MapEnv::proxy(&p.base_url()), CancellationToken::new()).await;
     assert_eq!(out.result["ok"], true);
     assert_eq!(out.result["warnings"].as_array().unwrap().len(), 1);
-    assert!(p.requests()[0].json()["model"] == "gpt-image-2.5");
+    assert!(p.requests()[0].json()["model"] == "gpt-image-2.6");
 }
 
 #[tokio::test]

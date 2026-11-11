@@ -26,7 +26,7 @@ Spec keys (all in one flat object):
   size              "WIDTHxHEIGHT", positive integers (default "1920x1080")
   quality           "low" | "medium" | "high"  (default "high")
   model             main Responses model for the legacy hosted image tool fallback
-  image_model       image provider model (default gpt-image-2.5)
+  image_model       image provider model (default gpt-image-2.6)
   reference_images  [string] paths (default [])
   action            "auto" | "generate" | "edit" (default "generate"; GPT reference edits should use "edit")
   topic_root        destination project/workspace or ImageGallery root (default caller's cwd)
@@ -104,6 +104,9 @@ SCHEMA = {
         "default": DEFAULT_IMAGE_MODEL,
         "description": "gpt-image-*, gemini-*-image, or grok-imagine-*",
         "examples": [
+            "gpt-image-2.6",
+            "gpt-image-2.6-flare",
+            "gpt-image-2.6-sunburst",
             "gpt-image-2.5",
             "gpt-image-2.5-flare",
             "gpt-image-2.5-sunburst",
