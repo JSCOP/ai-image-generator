@@ -135,8 +135,11 @@ target/release/image-cli --profile local --json '{"prompt":"...","topic":"x","im
 pnpm --dir apps/studio install                       # 처음 한 번
 pnpm --dir apps/studio tauri dev                     # 개발 실행(창이 뜨고, 화면 코드를 고치면 바로 반영)
 pnpm --dir apps/studio tauri build --debug --no-bundle   # 디버그 빌드 → target/debug/studio.exe
+pnpm --dir apps/studio tauri build                   # 설치파일 → target/release/bundle/nsis/Image Studio_<버전>_x64-setup.exe
 pnpm --dir apps/studio dev                           # 브라우저만으로 화면 확인: http://localhost:1420/?mock=1
 ```
+
+설치파일은 현재 사용자용(`%LOCALAPPDATA%\Image Studio`)으로 설치합니다. 이전 설치 기록이 남아 있는데 그 폴더가 지워져 제거 프로그램이 없으면, 설치 프로그램이 그 기록과 그 설치를 가리키는 바로가기만 지우고 기본 폴더에 새로 설치합니다(`apps/studio/src-tauri/windows/hooks.nsh`). 설치파일을 시험할 때는 임시 폴더에 설치하지 말고, 시험 후 `%LOCALAPPDATA%\Image Studio\uninstall.exe`로 제거하세요.
 
 `?mock=1`은 개발 서버에서만 쓰는 가짜 응답(연결 2개, 모델 6개, 갤러리 기록, 흉내 생성)입니다. `?mock=empty`는 연결이 하나도 없는 첫 실행, `?mock=env`는 환경변수 연결, `?mock=broken`은 프로필 파일을 읽지 못한 경우를 보여 줍니다. 운영 빌드에는 들어가지 않습니다.
 
