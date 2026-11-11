@@ -1,6 +1,7 @@
 """Storage checks use a loopback fixture, never a real image provider."""
 import base64
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import importlib.util
 import io
 import json
 import os
@@ -18,6 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tools"))
 from gallery import topic_dirs
+
+# MCP server extras (setup.py --mcp); plain skill/CLI installs run everything else.
+MCP_EXTRAS = importlib.util.find_spec("pydantic") is not None
 
 
 class GalleryTests(unittest.TestCase):
@@ -178,8 +182,6 @@ class GalleryTests(unittest.TestCase):
             self.assertEqual(model_record["image_model"], "gpt-image-2.5")
             self.assertEqual(model_record["response_model"], "gpt-image-2.5-sunburst")
 
-            from mcp_service import ImageService
-            from mcp_models import GenerationSpec
             direct_root = workspace / "direct-cli"
             for selected in (None, "grok-imagine-image-2.0"):
                 command = [sys.executable, str(ROOT / "scripts/gen_image.py"), "direct model selection",
@@ -189,6 +191,10 @@ class GalleryTests(unittest.TestCase):
                 process = subprocess.run(command, env=env, capture_output=True, text=True, encoding="utf-8", timeout=20)
                 self.assertEqual(process.returncode, 0, process.stderr)
                 self.assertEqual(calls[-1]["model"], selected or "gpt-image-2.6")
+            if not MCP_EXTRAS:
+                self.skipTest("MCP checks need setup.py --mcp (pydantic); storage and CLI checks above passed")
+            from mcp_service import ImageService
+            from mcp_models import GenerationSpec
             service = ImageService(root=workspace)
             service.base_url = env["CLIPROXY_BASE_URL"]
             service.key = env["CLIPROXY_API_KEY"]

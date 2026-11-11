@@ -39,7 +39,7 @@ python scripts/sync_skills.py --check  # 상태만 확인. 어긋나면 exit 1
 
 ## 사용 가능한 이미지 모델
 
-CLIProxyAPI `/v1/models` 기준 이미지 모델은 12개이며, 실제 생성까지 확인된 것은 11개입니다. GPT Image 2.6 계열은 CLIProxyAPI 8.0.56 이상에서 노출됩니다(이 PC는 2026-11-11 기준 8.0.66, 2.6 생성·편집 재검증). 8.0.57~8.0.67의 이미지 관련 수정은 Responses 내장 `image_generation` 경로뿐이라 이 도구의 `/v1/images/*` 호출에는 영향이 없습니다. (검증일 2026-11-11)
+CLIProxyAPI `/v1/models` 기준 이미지 모델은 12개이며, 실제 생성까지 확인된 것은 11개입니다. GPT Image 2.6 계열은 CLIProxyAPI 8.0.56 이상에서 노출됩니다(이 PC는 2026-11-11 기준 8.0.66, 2.6 생성·편집 재검증). 8.0.57~8.0.67의 이미지 관련 수정은 대부분 Responses 내장 `image_generation` 경로이고, 8.0.60(`91e0dee8`)은 Images API 스트리밍 응답에 keep-alive가 줄 중간에 끼어드는 문제를 고쳤습니다. 이 도구의 `/v1/images/*` 호출은 스트리밍 없는 JSON 요청이라 클라이언트를 바꿀 필요가 없습니다. (검증일 2026-11-11)
 
 | 모델 | 경로 | 참조 이미지 | 상태 |
 |---|---|---|---|

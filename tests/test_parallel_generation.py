@@ -196,6 +196,7 @@ class ParallelRunnerTests(unittest.TestCase):
                     self.assertEqual(im.size, (64, 64))
 
 
+@unittest.skipIf(importlib.util.find_spec("pydantic") is None, "MCP checks need setup.py --mcp (pydantic)")
 class McpConcurrencyTests(unittest.TestCase):
     def test_mcp_spec_defaults_to_parallel_generation(self):
         sys.path.insert(0, str(ROOT / "tools"))
